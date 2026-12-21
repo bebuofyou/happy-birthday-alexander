@@ -14,7 +14,7 @@
     :root {
       --page-w: min(400px, 44vw);
       --page-h: min(550px, 74vh);
-      --flip-duration: 0.95s;
+      --flip-duration: 0.85s;
       --ease-paper: cubic-bezier(0.24, 0.72, 0.25, 1);
       --gold: #f0c96f;
       --gold-deep: #b8892d;
@@ -65,11 +65,13 @@
 
     .scene {
       position: relative;
+      width: calc(var(--page-w) * 2);
+      height: var(--page-h);
       perspective: 2200px;
       display: flex;
       align-items: center;
       justify-content: center;
-      pointer-events: auto;
+      pointer-events: none;
     }
 
     /* Soft ambient drop shadow beneath book */
@@ -80,7 +82,12 @@
       transform: translateX(-50%);
       width: calc(var(--page-w) * 1.12);
       height: 36px;
-      background: radial-gradient(ellipse at center, rgba(1, 14, 24, 0.72) 0%, rgba(1, 14, 24, 0.25) 55%, transparent 78%);
+      background: radial-gradient(
+        ellipse at center,
+        rgba(1, 14, 24, 0.72) 0%,
+        rgba(1, 14, 24, 0.25) 55%,
+        transparent 78%
+      );
       filter: blur(8px);
       transition: width var(--flip-duration) var(--ease-paper), opacity 0.5s ease;
       pointer-events: none;
@@ -88,26 +95,24 @@
     }
 
     .scene.is-open .book-shadow {
-      width: calc(var(--page-w) * 2.1);
+      width: calc(var(--page-w) * 2.08);
     }
 
-    /* Book Wrapper (shifts right by half-page when open so spine centers) */
+    /* Book Wrapper: shifts so closed cover is centered, open spread is centered */
     .book {
       position: relative;
       width: var(--page-w);
       height: var(--page-h);
       transform-style: preserve-3d;
-      transform: translateX(0) rotateX(4deg);
+      -webkit-transform-style: preserve-3d;
+      transform: translateX(0);
       transition: transform var(--flip-duration) var(--ease-paper);
       z-index: 1;
+      pointer-events: auto;
     }
 
     .book.is-open {
-      transform: translateX(calc(var(--page-w) / 2)) rotateX(3deg);
-    }
-
-    .book.is-back-closed {
-      transform: translateX(var(--page-w)) rotateX(4deg);
+      transform: translateX(calc(var(--page-w) / 2));
     }
 
     /* Spine Depth Bar */
@@ -117,7 +122,12 @@
       left: -3px;
       width: 6px;
       height: 100%;
-      background: linear-gradient(90deg, rgba(10, 14, 28, 0.8), rgba(45, 55, 85, 0.45), rgba(10, 14, 28, 0.8));
+      background: linear-gradient(
+        90deg,
+        rgba(10, 14, 28, 0.8),
+        rgba(45, 55, 85, 0.45),
+        rgba(10, 14, 28, 0.8)
+      );
       border-radius: 3px;
       transform: translateZ(-2px);
       opacity: 0;
@@ -137,38 +147,8 @@
       transform-style: preserve-3d;
       -webkit-transform-style: preserve-3d;
       transition: transform var(--flip-duration) var(--ease-paper);
-      transform: rotateY(0deg);
       border-radius: 4px 16px 16px 4px;
       will-change: transform;
-    }
-
-    .sheet.flipped {
-      transform: rotateY(-180deg);
-    }
-
-    /* Subtle hover curl preview before swipe completes */
-    .sheet.curl-right {
-      transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
-      transform: rotateY(-18deg);
-    }
-
-    .sheet.curl-left {
-      transition: transform 0.28s cubic-bezier(0.22, 0.61, 0.36, 1);
-      transform: rotateY(-162deg);
-    }
-
-    /* Paper thickness rim */
-    .sheet::after {
-      content: '';
-      position: absolute;
-      top: 3px;
-      right: -3px;
-      width: 3px;
-      height: calc(100% - 6px);
-      background: linear-gradient(180deg, #e5dac2, #fdfaf2, #d5c7ab);
-      transform: rotateY(90deg) translateX(1.5px);
-      transform-origin: left center;
-      border-radius: 0 2px 2px 0;
       pointer-events: none;
     }
 
@@ -181,27 +161,53 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: clamp(18px, 3vw, 34px);
+      padding: clamp(16px, 2.8vw, 32px);
     }
 
+    /* Tiny Z offset separates front and back cleanly with zero z-fighting */
     .face.front {
+      transform: translateZ(0.3px);
       border-radius: 3px 16px 16px 3px;
       box-shadow:
-        inset 18px 0 28px -18px rgba(0, 0, 0, 0.35),
-        inset -2px 0 4px rgba(255, 255, 255, 0.25),
-        0 18px 40px -16px rgba(0, 0, 0, 0.55);
+        inset 16px 0 26px -18px rgba(0, 0, 0, 0.38),
+        inset -2px 0 3px rgba(255, 255, 255, 0.2),
+        0 18px 40px -16px rgba(0, 0, 0, 0.52);
     }
 
     .face.back {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(0.3px);
       border-radius: 16px 3px 3px 16px;
       box-shadow:
-        inset -18px 0 28px -18px rgba(0, 0, 0, 0.32),
-        inset 2px 0 4px rgba(255, 255, 255, 0.2),
-        0 18px 40px -16px rgba(0, 0, 0, 0.55);
+        inset -16px 0 26px -18px rgba(0, 0, 0, 0.35),
+        inset 2px 0 3px rgba(255, 255, 255, 0.18),
+        0 18px 40px -16px rgba(0, 0, 0, 0.52);
     }
 
-    /* Subtle dynamic sheen on turning pages */
+    /* Subtle edge paper stack sheen on unflipped right edge */
+    .face.front::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(255, 248, 232, 0.45), rgba(210, 195, 165, 0.22));
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .face.back::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, rgba(255, 248, 232, 0.35), rgba(210, 195, 165, 0.18));
+      pointer-events: none;
+      z-index: 4;
+    }
+
     .face::before {
       content: '';
       position: absolute;
@@ -210,8 +216,8 @@
       background: linear-gradient(
         105deg,
         transparent 0%,
-        rgba(255, 255, 255, 0.06) 45%,
-        rgba(0, 0, 0, 0.06) 100%
+        rgba(255, 255, 255, 0.05) 45%,
+        rgba(0, 0, 0, 0.05) 100%
       );
       z-index: 1;
     }
@@ -224,6 +230,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      min-height: 0;
     }
 
     .page-canvas {
@@ -235,22 +242,57 @@
       pointer-events: none;
     }
 
-    /* Invisible hover swipe zones aligned cleanly to the flat 2D screen */
+    /* Flat 2D Hover & Click Overlay (OUTSIDE preserve-3d .book!) */
+    .spread-overlay {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      height: var(--page-h);
+      width: var(--page-w);
+      z-index: 30;
+      pointer-events: none;
+      transition: width var(--flip-duration) var(--ease-paper);
+    }
+
+    .scene.is-open .spread-overlay {
+      width: calc(var(--page-w) * 2);
+    }
+
     .hover-zone {
       position: absolute;
       top: 0;
       height: 100%;
-      width: 34%;
-      z-index: 50;
+      width: 100%;
+      pointer-events: auto;
       cursor: pointer;
+      transition: background 0.25s ease;
     }
 
+    /* Closed cover: full right surface triggers opening */
     .hover-zone.right {
       right: 0;
+      width: 100%;
+      border-radius: 3px 16px 16px 3px;
+    }
+
+    .scene.is-open .hover-zone.right {
+      width: 42%; /* Covers 84% of the right page */
     }
 
     .hover-zone.left {
       left: 0;
+      width: 42%; /* Covers 84% of the left page */
+      border-radius: 16px 3px 3px 16px;
+    }
+
+    /* Soft tactile sheen on hover so zones feel obvious & responsive */
+    .hover-zone.right:hover {
+      background: linear-gradient(90deg, transparent 40%, rgba(255, 244, 214, 0.08) 100%);
+    }
+
+    .hover-zone.left:hover {
+      background: linear-gradient(270deg, transparent 40%, rgba(255, 244, 214, 0.08) 100%);
     }
 
     .hover-zone.hidden {
@@ -279,10 +321,9 @@
       width: 0;
       height: 0;
       border-style: solid;
-      border-width: 0 0 34px 34px;
+      border-width: 0 0 32px 32px;
       border-color: transparent transparent rgba(255, 248, 228, 0.72) transparent;
       filter: drop-shadow(-3px -3px 5px rgba(0, 0, 0, 0.3));
-      transition: border-width 0.3s ease, opacity 0.3s ease;
     }
 
     .corner-hint.pulse::before {
@@ -290,8 +331,34 @@
     }
 
     @keyframes cornerPulse {
-      0%, 100% { border-width: 0 0 32px 32px; opacity: 0.78; }
-      50% { border-width: 0 0 44px 44px; opacity: 0.96; }
+      0%, 100% { border-width: 0 0 30px 30px; opacity: 0.78; }
+      50% { border-width: 0 0 42px 42px; opacity: 0.96; }
+    }
+
+    /* Visual subtle hint on left bottom corner */
+    .corner-hint-left {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 50px;
+      height: 50px;
+      pointer-events: none;
+      z-index: 10;
+      overflow: hidden;
+      border-bottom-left-radius: 16px;
+    }
+
+    .corner-hint-left::before {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      border-width: 26px 0 0 26px;
+      border-color: transparent transparent transparent rgba(255, 248, 228, 0.36);
+      filter: drop-shadow(2px -2px 4px rgba(0, 0, 0, 0.25));
     }
 
     /* ---------------- COVER ---------------- */
@@ -321,7 +388,7 @@
       margin-left: 10px;
       border: 1.5px solid rgba(240, 201, 111, 0.55);
       border-radius: 6px;
-      padding: clamp(14px, 2.5vw, 26px);
+      padding: clamp(12px, 2.3vw, 24px);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -332,15 +399,15 @@
 
     .cover-eyebrow {
       font-family: 'Montserrat', sans-serif;
-      font-size: clamp(9px, 1.1vw, 11px);
-      letter-spacing: 0.3em;
+      font-size: clamp(8.5px, 1vw, 11px);
+      letter-spacing: 0.26em;
       text-transform: uppercase;
       color: rgba(240, 201, 111, 0.78);
     }
 
     .cover-emblem {
-      width: clamp(54px, 8vw, 76px);
-      height: clamp(54px, 8vw, 76px);
+      width: clamp(48px, 7.5vw, 76px);
+      height: clamp(48px, 7.5vw, 76px);
       filter: drop-shadow(0 0 14px rgba(240, 201, 111, 0.38));
       animation: floatEmblem 4s ease-in-out infinite;
     }
@@ -353,13 +420,12 @@
     .cover-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 700;
-      font-size: clamp(24px, 3.6vw, 40px);
+      font-size: clamp(22px, 3.4vw, 39px);
       line-height: 1.12;
       background: linear-gradient(180deg, #fff1c2 0%, #ecc264 52%, #b9892f 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      text-shadow: 0 2px 18px rgba(240, 201, 111, 0.16);
       letter-spacing: 0.01em;
     }
 
@@ -372,13 +438,13 @@
 
     .cover-subtitle {
       font-family: 'Caveat', cursive;
-      font-size: clamp(16px, 2vw, 22px);
+      font-size: clamp(15px, 2vw, 22px);
       color: rgba(232, 244, 248, 0.84);
     }
 
     .cover-hint {
       font-size: clamp(9px, 1vw, 11px);
-      color: rgba(240, 201, 111, 0.65);
+      color: rgba(240, 201, 111, 0.72);
       letter-spacing: 0.12em;
       text-transform: uppercase;
       display: inline-flex;
@@ -408,26 +474,26 @@
       height: 100%;
       border: 1px dashed rgba(145, 114, 65, 0.42);
       border-radius: 10px;
-      padding: clamp(14px, 2vw, 24px);
+      padding: clamp(12px, 2vw, 22px);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      gap: 14px;
+      gap: clamp(8px, 1.6vw, 14px);
     }
 
     .dedication-script {
       font-family: 'Caveat', cursive;
-      font-size: clamp(22px, 2.9vw, 34px);
+      font-size: clamp(20px, 2.8vw, 34px);
       line-height: 1.15;
       color: #164961;
     }
 
     .dedication-text {
       font-family: 'Cormorant Garamond', Georgia, serif;
-      font-size: clamp(13px, 1.55vw, 18px);
-      line-height: 1.5;
+      font-size: clamp(12px, 1.5vw, 18px);
+      line-height: 1.48;
       color: #463a2a;
       font-style: italic;
     }
@@ -442,8 +508,7 @@
     }
 
     .page-3d-back {
-      background:
-        linear-gradient(155deg, #0d1420 0%, #132032 100%);
+      background: linear-gradient(155deg, #0d1420 0%, #132032 100%);
       color: #d7e8ff;
     }
 
@@ -451,18 +516,21 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(8px, 0.95vw, 11px);
-      letter-spacing: 0.08em;
+      font-size: clamp(7.5px, 0.9vw, 11px);
+      letter-spacing: 0.06em;
       color: #7ee3ff;
       text-transform: uppercase;
     }
 
     .hud-pill {
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 999px;
       background: rgba(126, 227, 255, 0.12);
       border: 1px solid rgba(126, 227, 255, 0.35);
+      white-space: nowrap;
     }
 
     .hud-pill.orange {
@@ -474,7 +542,7 @@
     .title-3d {
       font-family: 'Montserrat', sans-serif;
       font-weight: 800;
-      font-size: clamp(20px, 2.8vw, 33px);
+      font-size: clamp(18px, 2.7vw, 33px);
       line-height: 1.12;
       text-transform: uppercase;
       letter-spacing: 0.02em;
@@ -482,14 +550,13 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      text-shadow: 0 4px 20px rgba(0, 212, 255, 0.18);
     }
 
     .card-subtitle {
-      font-size: clamp(11px, 1.2vw, 14px);
-      line-height: 1.48;
-      opacity: 0.88;
-      margin-top: 8px;
+      font-size: clamp(10.5px, 1.2vw, 14px);
+      line-height: 1.45;
+      opacity: 0.9;
+      margin-top: 6px;
     }
 
     .axis-gizmo {
@@ -497,7 +564,7 @@
       gap: 10px;
       font-family: 'JetBrains Mono', monospace;
       font-size: clamp(9px, 1vw, 11px);
-      margin-top: 10px;
+      margin-top: 6px;
     }
 
     .axis-x { color: #ff6b6b; }
@@ -535,26 +602,26 @@
     .title-ai {
       font-family: 'Montserrat', sans-serif;
       font-weight: 800;
-      font-size: clamp(22px, 3vw, 35px);
+      font-size: clamp(20px, 2.9vw, 35px);
       line-height: 1.1;
       letter-spacing: 0.01em;
       background: linear-gradient(120deg, #f5d0fe 0%, #a855f7 45%, #5eead4 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      filter: drop-shadow(0 0 18px rgba(168, 85, 247, 0.35));
     }
 
+    /* Removed backdrop-filter inside preserve-3d to prevent Chromium clipping */
     .ai-terminal {
       font-family: 'JetBrains Mono', monospace;
-      font-size: clamp(8.5px, 0.95vw, 11px);
-      background: rgba(8, 12, 28, 0.62);
-      border: 1px solid rgba(168, 85, 247, 0.35);
+      font-size: clamp(8px, 0.95vw, 11px);
+      background: rgba(8, 12, 28, 0.82);
+      border: 1px solid rgba(168, 85, 247, 0.42);
       border-radius: 8px;
       padding: 8px 10px;
       color: #a5f3fc;
-      backdrop-filter: blur(4px);
       line-height: 1.5;
+      text-align: left;
     }
 
     /* ---------------- PAGE 3: COOKING GOD ---------------- */
@@ -583,26 +650,25 @@
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 700;
       font-style: italic;
-      font-size: clamp(28px, 3.8vw, 46px);
-      line-height: 1.05;
+      font-size: clamp(26px, 3.6vw, 46px);
+      line-height: 1.06;
       background: linear-gradient(180deg, #fff5d9 0%, #ffc966 55%, #e87a2e 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      filter: drop-shadow(0 4px 18px rgba(255, 152, 48, 0.35));
     }
 
     .chef-emblem {
-      width: clamp(58px, 8vw, 82px);
-      height: clamp(58px, 8vw, 82px);
+      width: clamp(50px, 7.5vw, 82px);
+      height: clamp(50px, 7.5vw, 82px);
       filter: drop-shadow(0 0 16px rgba(255, 186, 82, 0.45));
       align-self: center;
     }
 
     .stars-row {
       color: #ffca5a;
-      font-size: clamp(13px, 1.5vw, 17px);
-      letter-spacing: 0.25em;
+      font-size: clamp(11px, 1.4vw, 17px);
+      letter-spacing: 0.2em;
     }
 
     /* ---------------- FINALE SPREAD ---------------- */
@@ -624,7 +690,7 @@
     .finale-title {
       font-family: 'Cormorant Garamond', Georgia, serif;
       font-weight: 700;
-      font-size: clamp(24px, 3.2vw, 38px);
+      font-size: clamp(22px, 3.1vw, 38px);
       line-height: 1.1;
       text-align: center;
       background: linear-gradient(180deg, #fff5cf 0%, #f0c96f 60%, #c8922f 100%);
@@ -635,28 +701,31 @@
 
     .restart-btn {
       align-self: center;
+      position: relative;
+      z-index: 40;
       padding: 10px 20px;
       border-radius: 999px;
       border: 1px solid rgba(240, 201, 111, 0.6);
-      background: rgba(240, 201, 111, 0.14);
+      background: rgba(240, 201, 111, 0.16);
       color: #ffe8ad;
       font-family: 'Montserrat', sans-serif;
       font-weight: 600;
       font-size: clamp(11px, 1.1vw, 13px);
       cursor: pointer;
+      pointer-events: auto;
       transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .restart-btn:hover {
-      background: rgba(240, 201, 111, 0.28);
+      background: rgba(240, 201, 111, 0.3);
       transform: translateY(-2px);
       box-shadow: 0 8px 20px rgba(240, 201, 111, 0.25);
     }
 
     .page-num {
       font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(11px, 1.1vw, 13px);
-      opacity: 0.62;
+      font-size: clamp(10px, 1.1vw, 13px);
+      opacity: 0.65;
       letter-spacing: 0.1em;
       text-align: center;
     }
@@ -664,8 +733,8 @@
     /* ---------------- QUOTE / MOOD BLOCKS ---------------- */
     .mood-quote {
       font-family: 'Caveat', cursive;
-      font-size: clamp(18px, 2.3vw, 27px);
-      line-height: 1.25;
+      font-size: clamp(16px, 2.2vw, 27px);
+      line-height: 1.24;
       text-align: center;
     }
 
@@ -682,8 +751,9 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      gap: 10px;
+      gap: clamp(6px, 1.2vw, 11px);
       flex: 1;
+      min-height: 0;
     }
 
     /* ---------------- BOTTOM CONTROLS ---------------- */
@@ -698,10 +768,10 @@
       gap: 10px;
       padding: 8px 14px;
       border-radius: 999px;
-      background: rgba(4, 24, 38, 0.62);
+      background: rgba(4, 24, 38, 0.72);
       border: 1px solid rgba(155, 228, 255, 0.26);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
     }
 
@@ -776,10 +846,9 @@
       border-radius: 999px;
       font-size: clamp(10px, 1.1vw, 12px);
       letter-spacing: 0.05em;
-      color: rgba(225, 248, 255, 0.88);
-      background: rgba(3, 22, 34, 0.5);
-      border: 1px solid rgba(155, 228, 255, 0.2);
-      backdrop-filter: blur(8px);
+      color: rgba(225, 248, 255, 0.9);
+      background: rgba(3, 22, 34, 0.62);
+      border: 1px solid rgba(155, 228, 255, 0.22);
       pointer-events: none;
       white-space: nowrap;
       transition: opacity 0.6s ease;
@@ -792,12 +861,12 @@
     /* Mobile tweaks */
     @media (max-width: 620px) {
       :root {
-        --page-w: min(172px, 46vw);
-        --page-h: min(295px, 56vh);
+        --page-w: min(176px, 46vw);
+        --page-h: min(305px, 56vh);
       }
 
       .face {
-        padding: 11px;
+        padding: 10px;
       }
 
       .cover-frame {
@@ -835,7 +904,7 @@
   <canvas id="aquarium"></canvas>
 
   <div class="hint-pill" id="topHint">
-    Наведите мышь на край страницы, чтобы перелистнуть ✨
+    Наведите мышь на правую или левую страницу, чтобы перелистнуть ✨
   </div>
 
   <!-- 3D Book Stage -->
@@ -856,8 +925,12 @@
 
                 <svg class="cover-emblem" viewBox="0 0 100 100" fill="none">
                   <circle cx="50" cy="50" r="42" stroke="#f0c96f" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.65" />
-                  <path d="M50 12 L58 38 L86 42 L64 58 L71 84 L50 69 L29 84 L36 58 L14 42 L42 38 Z"
-                        fill="url(#goldGrad)" stroke="#fff0c0" stroke-width="1.2" />
+                  <path
+                    d="M50 12 L58 38 L86 42 L64 58 L71 84 L50 69 L29 84 L36 58 L14 42 L42 38 Z"
+                    fill="url(#goldGrad)"
+                    stroke="#fff0c0"
+                    stroke-width="1.2"
+                  />
                   <circle cx="50" cy="50" r="8" fill="#0b1e35" stroke="#f0c96f" stroke-width="1.5" />
                   <defs>
                     <linearGradient id="goldGrad" x1="15" y1="12" x2="85" y2="85">
@@ -893,6 +966,7 @@
                 <div class="page-num" style="color: #6a5638;">— i —</div>
               </div>
             </div>
+            <div class="corner-hint-left"></div>
           </div>
         </section>
 
@@ -906,7 +980,7 @@
                 <span class="hud-pill orange">SUBDIV 4×</span>
               </div>
 
-              <div class="center-stack" style="justify-content: flex-end; padding-bottom: 10%;">
+              <div class="center-stack" style="justify-content: flex-end; padding-bottom: 6%;">
                 <h2 class="title-3d">Наш лучший моделер</h2>
                 <p class="card-subtitle">
                   Безупречная топология, идеальный свет и шедевры из каждого полигона
@@ -931,7 +1005,7 @@
               </div>
 
               <div class="center-stack">
-                <svg width="78" height="78" viewBox="0 0 100 100" fill="none" style="opacity:0.9;">
+                <svg width="74" height="74" viewBox="0 0 100 100" fill="none" style="opacity:0.9;">
                   <polygon points="50,8 90,30 90,72 50,94 10,72 10,30" stroke="#7ee3ff" stroke-width="2" fill="rgba(126,227,255,0.08)" />
                   <line x1="50" y1="8" x2="50" y2="52" stroke="#7ee3ff" stroke-width="1.5" />
                   <line x1="90" y1="30" x2="50" y2="52" stroke="#ffad5c" stroke-width="1.5" />
@@ -950,6 +1024,7 @@
 
               <div class="page-num" style="color: #8adfff;">— 02 —</div>
             </div>
+            <div class="corner-hint-left"></div>
           </div>
         </section>
 
@@ -988,7 +1063,7 @@
               </div>
 
               <div class="center-stack">
-                <svg width="80" height="80" viewBox="0 0 100 100" fill="none">
+                <svg width="74" height="74" viewBox="0 0 100 100" fill="none">
                   <circle cx="50" cy="50" r="38" stroke="#a855f7" stroke-width="1.6" stroke-dasharray="6 4" />
                   <circle cx="50" cy="50" r="24" stroke="#5eead4" stroke-width="1.6" />
                   <circle cx="50" cy="12" r="5" fill="#f5d0fe" />
@@ -1008,6 +1083,7 @@
 
               <div class="page-num" style="color: #c4b5fd;">— 04 —</div>
             </div>
+            <div class="corner-hint-left"></div>
           </div>
         </section>
 
@@ -1055,7 +1131,7 @@
               </div>
 
               <div class="center-stack">
-                <div style="font-size: clamp(32px, 4vw, 48px);">🔥🍳🌿</div>
+                <div style="font-size: clamp(28px, 4vw, 46px);">🔥🍳🌿</div>
                 <p class="mood-quote" style="color: #ffe2b3;">
                   «Когда ты на кухне —<br />даже шеф-повара записывают<br />рецепт в блокнот!»
                 </p>
@@ -1067,6 +1143,7 @@
 
               <div class="page-num" style="color: #ffd180;">— 06 —</div>
             </div>
+            <div class="corner-hint-left"></div>
           </div>
         </section>
 
@@ -1077,8 +1154,8 @@
             <div class="face-content">
               <div class="cover-eyebrow" style="text-align: center;">С любовью и теплом</div>
 
-              <div class="center-stack" style="gap: 14px;">
-                <div style="font-size: clamp(30px, 4vw, 46px);">🎉🥂🎂</div>
+              <div class="center-stack" style="gap: 12px;">
+                <div style="font-size: clamp(28px, 3.8vw, 44px);">🎉🥂🎂</div>
                 <h2 class="finale-title">С Днем Рождения,<br />Александр!</h2>
                 <p class="card-subtitle" style="max-width: 92%; color: #e8f5ff;">
                   Пусть полигоны всегда сходятся, нейросети понимают с полуслова,
@@ -1103,8 +1180,10 @@
             </div>
           </div>
         </section>
+      </div>
 
-        <!-- Flat 2D Hover Swipe Trigger Zones -->
+      <!-- Flat 2D Hover & Click Trigger Overlay (aligned across the entire book spread) -->
+      <div class="spread-overlay" id="spreadOverlay">
         <div class="hover-zone left hidden" id="zoneLeft" aria-label="Предыдущая страница"></div>
         <div class="hover-zone right" id="zoneRight" aria-label="Следующая страница"></div>
       </div>
@@ -1138,7 +1217,7 @@
   <script>
     (() => {
       /* ==========================================================
-       * 1. BOOK STATE & HOVER-SWIPE ENGINE
+       * 1. BOOK STATE, EXPLICIT 3D STACKING & HOVER-SWIPE ENGINE
        * ========================================================== */
       const book = document.getElementById('book');
       const scene = document.getElementById('scene');
@@ -1160,11 +1239,11 @@
       let hoverFlipEnabled = true;
       let soundEnabled = false;
       let audioCtx = null;
+      let animTimer = null;
 
-      // Locks ensure holding the mouse over the edge won't cascade-flip multiple sheets
+      // Locks ensure holding the mouse steady inside a zone won't cascade-flip multiple pages
       let rightEdgeArmed = true;
       let leftEdgeArmed = true;
-      let curlTimer = null;
 
       // Create progress dots
       for (let i = 0; i <= maxOpenIndex; i++) {
@@ -1215,33 +1294,39 @@
         }
       }
 
-      function applyZIndexes(activeFlipSheet = -1) {
+      /*
+       * Explicitly set translateZ BEFORE rotateY on every sheet so browsers
+       * sort left stack, right stack, and turning sheet cleanly with zero clipping.
+       */
+      function setSheetTransform(sheet, zPx, deg, zIndexVal) {
+        sheet.style.zIndex = String(zIndexVal);
+        sheet.style.transform = `translateZ(${zPx}px) rotateY(${deg}deg)`;
+      }
+
+      function settleStacks() {
         sheets.forEach((sheet, i) => {
-          if (i === activeFlipSheet) {
-            sheet.style.zIndex = totalSheets + 10;
-          } else if (i < currentIndex) {
-            sheet.style.zIndex = i + 1;
+          if (i < currentIndex) {
+            // Left flipped stack: larger index sits closer to the viewer
+            const zPx = (i + 1) * 3;
+            setSheetTransform(sheet, zPx, -180, i + 1);
           } else {
-            sheet.style.zIndex = totalSheets - i;
+            // Right unflipped stack: smaller index sits closer to the viewer
+            const zPx = (totalSheets - i) * 3;
+            setSheetTransform(sheet, zPx, 0, totalSheets - i);
           }
         });
       }
 
-      function clearCurls() {
-        clearTimeout(curlTimer);
-        sheets.forEach((s) => {
-          s.classList.remove('curl-right', 'curl-left');
-        });
-      }
-
       function updateLayout() {
-        const isOpen = currentIndex > 0 && currentIndex < totalSheets;
+        const isOpen = currentIndex > 0;
         book.classList.toggle('is-open', isOpen);
-        book.classList.toggle('is-back-closed', currentIndex >= totalSheets);
         scene.classList.toggle('is-open', isOpen);
 
         zoneLeft.classList.toggle('hidden', currentIndex <= 0);
         zoneRight.classList.toggle('hidden', currentIndex >= maxOpenIndex);
+
+        // Allow direct click on the Finale restart button without overlay interference
+        restartBtn.style.pointerEvents = currentIndex === maxOpenIndex ? 'auto' : 'none';
 
         prevBtn.disabled = currentIndex <= 0;
         nextBtn.disabled = currentIndex >= maxOpenIndex;
@@ -1252,103 +1337,113 @@
 
       function flipForward() {
         if (isAnimating || currentIndex >= maxOpenIndex) return;
-        clearCurls();
+        clearTimeout(animTimer);
         isAnimating = true;
+
         const sheetIdx = currentIndex;
         const sheet = sheets[sheetIdx];
-        applyZIndexes(sheetIdx);
+        const liftZ = (totalSheets + 8) * 3;
+
         playPaperSound();
+        // Lift sheet above both stacks before rotating to -180deg
+        setSheetTransform(sheet, liftZ, -180, totalSheets + 12);
 
         currentIndex++;
-        sheet.classList.add('flipped');
         updateLayout();
 
-        setTimeout(() => {
-          applyZIndexes(-1);
+        animTimer = setTimeout(() => {
+          settleStacks();
           isAnimating = false;
-        }, 720);
+        }, 870);
       }
 
       function flipBackward() {
         if (isAnimating || currentIndex <= 0) return;
-        clearCurls();
+        clearTimeout(animTimer);
         isAnimating = true;
+
         const sheetIdx = currentIndex - 1;
         const sheet = sheets[sheetIdx];
-        applyZIndexes(sheetIdx);
+        const liftZ = (totalSheets + 8) * 3;
+
         playPaperSound();
+        // Lift sheet above both stacks before rotating back to 0deg
+        setSheetTransform(sheet, liftZ, 0, totalSheets + 12);
 
         currentIndex--;
-        sheet.classList.remove('flipped');
         updateLayout();
 
-        setTimeout(() => {
-          applyZIndexes(-1);
+        animTimer = setTimeout(() => {
+          settleStacks();
           isAnimating = false;
-        }, 720);
+        }, 870);
       }
 
       function goTo(target) {
-        if (isAnimating || target === currentIndex) return;
+        if (isAnimating) return;
         target = Math.max(0, Math.min(maxOpenIndex, target));
-        clearCurls();
+        if (target === currentIndex) return;
+
+        clearTimeout(animTimer);
         isAnimating = true;
         playPaperSound();
 
-        sheets.forEach((sheet, idx) => {
-          sheet.classList.toggle('flipped', idx < target);
+        const goingForward = target > currentIndex;
+        sheets.forEach((sheet, i) => {
+          const isMoving = goingForward
+            ? i >= currentIndex && i < target
+            : i >= target && i < currentIndex;
+          if (isMoving) {
+            const liftZ = (totalSheets + 4 + (goingForward ? i : totalSheets - i)) * 3;
+            setSheetTransform(sheet, liftZ, i < target ? -180 : 0, totalSheets + 10 + i);
+          } else {
+            const zPx = i < target ? (i + 1) * 3 : (totalSheets - i) * 3;
+            setSheetTransform(sheet, zPx, i < target ? -180 : 0, i < target ? i + 1 : totalSheets - i);
+          }
         });
-        const lead = target > currentIndex ? target - 1 : target;
+
         currentIndex = target;
-        applyZIndexes(lead);
         updateLayout();
 
-        setTimeout(() => {
-          applyZIndexes(-1);
+        animTimer = setTimeout(() => {
+          settleStacks();
           isAnimating = false;
-        }, 820);
+        }, 870);
       }
 
-      // Hover-swipe interactions (desktop mouse)
+      // Generous, reliable hover-swipe interactions (desktop mouse)
       zoneRight.addEventListener('pointerenter', (e) => {
-        if (!hoverFlipEnabled || e.pointerType !== 'mouse' || isAnimating) return;
-        if (!rightEdgeArmed || currentIndex >= maxOpenIndex) return;
+        if (!hoverFlipEnabled || e.pointerType !== 'mouse') return;
+        if (!rightEdgeArmed || isAnimating || currentIndex >= maxOpenIndex) return;
         rightEdgeArmed = false;
-
-        const topSheet = sheets[currentIndex];
-        topSheet.classList.add('curl-right');
-        curlTimer = setTimeout(() => {
-          topSheet.classList.remove('curl-right');
-          flipForward();
-        }, 180);
+        flipForward();
       });
 
       zoneRight.addEventListener('pointerleave', () => {
         rightEdgeArmed = true;
-        clearCurls();
       });
 
       zoneLeft.addEventListener('pointerenter', (e) => {
-        if (!hoverFlipEnabled || e.pointerType !== 'mouse' || isAnimating) return;
-        if (!leftEdgeArmed || currentIndex <= 0) return;
+        if (!hoverFlipEnabled || e.pointerType !== 'mouse') return;
+        if (!leftEdgeArmed || isAnimating || currentIndex <= 0) return;
         leftEdgeArmed = false;
-
-        const prevSheet = sheets[currentIndex - 1];
-        prevSheet.classList.add('curl-left');
-        curlTimer = setTimeout(() => {
-          prevSheet.classList.remove('curl-left');
-          flipBackward();
-        }, 180);
+        flipBackward();
       });
 
       zoneLeft.addEventListener('pointerleave', () => {
         leftEdgeArmed = true;
-        clearCurls();
       });
 
-      // Click fallback on edges
-      zoneRight.addEventListener('click', flipForward);
-      zoneLeft.addEventListener('click', flipBackward);
+      // Clicking anywhere in the left or right zone always turns immediately
+      zoneRight.addEventListener('click', () => {
+        rightEdgeArmed = true;
+        flipForward();
+      });
+
+      zoneLeft.addEventListener('click', () => {
+        leftEdgeArmed = true;
+        flipBackward();
+      });
 
       prevBtn.addEventListener('click', flipBackward);
       nextBtn.addEventListener('click', flipForward);
@@ -1398,7 +1493,7 @@
         touchStartX = null;
       }, { passive: true });
 
-      applyZIndexes(-1);
+      settleStacks();
       updateLayout();
 
       /* ==========================================================
@@ -1421,12 +1516,12 @@
       });
 
       const fishPalettes = [
-        { body: '#ff7a2f', stripe: '#fff4e6', fin: '#ffb25c' }, // clownfish
-        { body: '#1f8cff', stripe: '#0b2f78', fin: '#ffe047' }, // blue tang
-        { body: '#ffc93c', stripe: '#fff5cc', fin: '#ff8b3d' }, // butterfly
-        { body: '#ff4f79', stripe: '#ffd1dc', fin: '#ff9ebb' }, // coral fish
-        { body: '#30e3ca', stripe: '#e4f9f5', fin: '#7ef9ff' }, // neon teal
-        { body: '#c084fc', stripe: '#f5d0fe', fin: '#67e8f9' }, // royal orchid
+        { body: '#ff7a2f', stripe: '#fff4e6', fin: '#ffb25c' },
+        { body: '#1f8cff', stripe: '#0b2f78', fin: '#ffe047' },
+        { body: '#ffc93c', stripe: '#fff5cc', fin: '#ff8b3d' },
+        { body: '#ff4f79', stripe: '#ffd1dc', fin: '#ff9ebb' },
+        { body: '#30e3ca', stripe: '#e4f9f5', fin: '#7ef9ff' },
+        { body: '#c084fc', stripe: '#f5d0fe', fin: '#67e8f9' },
       ];
 
       const fishList = [];
@@ -1502,7 +1597,6 @@
         ctx.scale(f.dir, 1);
         ctx.globalAlpha = f.alpha;
 
-        // Soft glow behind fish
         const glow = ctx.createRadialGradient(0, 0, 0, 0, 0, s * 1.4);
         glow.addColorStop(0, f.palette.body + '33');
         glow.addColorStop(1, 'transparent');
@@ -1538,7 +1632,7 @@
         ctx.ellipse(0, 0, s * 0.82, s * 0.46, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Decorative stripe
+        // Stripe
         ctx.save();
         ctx.beginPath();
         ctx.ellipse(0, 0, s * 0.82, s * 0.46, 0, 0, Math.PI * 2);
@@ -1574,7 +1668,6 @@
       }
 
       function renderAquarium(t) {
-        // Rich ocean gradient
         const bg = aqCtx.createLinearGradient(0, 0, 0, height);
         bg.addColorStop(0, '#0f6a87');
         bg.addColorStop(0.28, '#084863');
@@ -1583,7 +1676,7 @@
         aqCtx.fillStyle = bg;
         aqCtx.fillRect(0, 0, width, height);
 
-        // Caustic light rays from surface
+        // Caustic light rays
         aqCtx.save();
         for (const r of rayList) {
           const shift = Math.sin(t * 0.35 + r.phase) * 45;
@@ -1603,14 +1696,14 @@
         }
         aqCtx.restore();
 
-        // Top water shimmer line
+        // Top surface shimmer
         const surf = aqCtx.createLinearGradient(0, 0, 0, 48);
         surf.addColorStop(0, 'rgba(185, 250, 255, 0.28)');
         surf.addColorStop(1, 'rgba(185, 250, 255, 0)');
         aqCtx.fillStyle = surf;
         aqCtx.fillRect(0, 0, width, 48);
 
-        // Swaying kelp plants behind seabed
+        // Swaying kelp
         for (const k of kelpList) {
           aqCtx.save();
           aqCtx.strokeStyle = `hsla(${k.hue}, 58%, 34%, 0.62)`;
@@ -1631,7 +1724,7 @@
           aqCtx.restore();
         }
 
-        // Swimming fish (with gentle pointer flee)
+        // Swimming fish
         for (const f of fishList) {
           const dx = f.x - pointer.x;
           const dy = f.y - pointer.y;
@@ -1646,7 +1739,6 @@
           f.x += f.dir * (f.baseSpeed + f.speedBoost);
           f.y += Math.sin(t * 1.3 + f.phase) * f.bobAmp;
 
-          // Wrap smoothly around screen edges
           const pad = f.size * 2.2;
           if (f.dir > 0 && f.x > width + pad) {
             f.x = -pad;
@@ -1677,7 +1769,6 @@
           aqCtx.fill();
           aqCtx.stroke();
 
-          // Tiny specular bubble highlight
           aqCtx.fillStyle = `rgba(255, 255, 255, ${b.alpha * 1.3})`;
           aqCtx.beginPath();
           aqCtx.arc(b.x - b.r * 0.34, b.y - b.r * 0.34, Math.max(1, b.r * 0.24), 0, Math.PI * 2);
@@ -1685,7 +1776,7 @@
           aqCtx.restore();
         }
 
-        // Sandy aquarium seabed
+        // Sandy seabed
         const sand = aqCtx.createLinearGradient(0, height - 48, 0, height);
         sand.addColorStop(0, '#2a4d4c');
         sand.addColorStop(0.55, '#193536');
@@ -1715,7 +1806,6 @@
       const cCook = setupMiniCanvas('canvasCook');
       const cFin = setupMiniCanvas('canvasFinale');
 
-      // 3D cube/octahedron + icosa-inspired vertices
       const phi = (1 + Math.sqrt(5)) / 2;
       const icoVerts = [
         [-1, phi, 0], [1, phi, 0], [-1, -phi, 0], [1, -phi, 0],
@@ -1742,7 +1832,6 @@
         if (!w || !h) return;
         ctx.clearRect(0, 0, w, h);
 
-        // Perspective CAD grid floor
         ctx.save();
         ctx.strokeStyle = 'rgba(0, 212, 255, 0.14)';
         ctx.lineWidth = 1;
@@ -1763,7 +1852,6 @@
         }
         ctx.restore();
 
-        // Rotating 3D Icosahedron wireframe
         const cx = w / 2;
         const cy = h * 0.34;
         const scale = Math.min(w, h) * 0.26;
@@ -1803,7 +1891,6 @@
         ctx.restore();
       }
 
-      // Neural network nodes
       const aiNodes = Array.from({ length: 24 }, (_, i) => ({
         bx: Math.random(),
         by: Math.random(),
@@ -1840,7 +1927,6 @@
               ctx.lineTo(pts[j].x, pts[j].y);
               ctx.stroke();
 
-              // Travelling synaptic pulse
               if ((i + j) % 7 === 0) {
                 const p = (t * 0.45 + (i * 0.13)) % 1;
                 const px = pts[i].x + (pts[j].x - pts[i].x) * p;
@@ -1865,7 +1951,6 @@
         ctx.shadowBlur = 0;
       }
 
-      // Cooking embers & rising steam wisps
       const embers = Array.from({ length: 30 }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -1884,7 +1969,6 @@
         if (!w || !h) return;
         ctx.clearRect(0, 0, w, h);
 
-        // Soft warm steam curls rising from bottom
         ctx.save();
         for (const s of steamWisps) {
           const baseX = s.x * w;
@@ -1906,7 +1990,6 @@
         }
         ctx.restore();
 
-        // Warm golden embers / spice sparkles
         for (const e of embers) {
           e.y -= e.speed;
           if (e.y < -0.05) {
@@ -1923,7 +2006,6 @@
         }
       }
 
-      // Finale golden sparkles
       const sparks = Array.from({ length: 34 }, () => ({
         x: Math.random(),
         y: Math.random(),
@@ -1962,10 +2044,11 @@
         aqCanvas.style.height = height + 'px';
         aqCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+        // Use offsetWidth / offsetHeight so 3D rotation never distorts canvas dimensions
         [c3d, cAI, cCook, cFin].forEach((c) => {
-          const rect = c.el.parentElement.getBoundingClientRect();
-          c.w = rect.width || 360;
-          c.h = rect.height || 500;
+          const parent = c.el.parentElement;
+          c.w = parent.offsetWidth || 380;
+          c.h = parent.offsetHeight || 520;
           c.el.width = Math.floor(c.w * dpr);
           c.el.height = Math.floor(c.h * dpr);
           c.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1977,8 +2060,7 @@
       window.addEventListener('resize', resizeAll);
       resizeAll();
 
-      // Main animation loop
-      let start = performance.now();
+      const start = performance.now();
       function loop(now) {
         const t = (now - start) * 0.001;
         renderAquarium(t);
